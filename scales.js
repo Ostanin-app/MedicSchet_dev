@@ -387,14 +387,6 @@ function calcGRACE2RiskPct(score) {
   }
   return t[last][1];
 }
-function grace2Category(score) {
-  if (score <= 75) return 'Низкий';
-  if (score <= 128) return 'Средний';
-  if (score <= 173) return 'Высокий';
-  if (score <= 199) return 'Очень высокий';
-  return 'Крайне высокий';
-}
-
 // ===================================================
 //  CRUSADE
 // ===================================================
@@ -2308,8 +2300,8 @@ function calculate() {
         '<span style="font-weight:600;">Риск смерти в стационаре (РКО):</span> ' + rkoRiskText +
       '</div>' +
       '<div style="margin-bottom:6px;font-size:13px;">' +
-        '<span style="font-weight:600;">GRACE 2.0:</span> ' + grace2 + ' ' + pluralizeBalls(grace2) +
-        ' — ' + calcGRACE2RiskPct(grace2).toFixed(0) + '% (' + grace2Category(grace2) + ', 6 мес.)' +
+        '<span style="font-weight:600;">6-месячная смертность (GRACE 2.0):</span> ' +
+        calcGRACE2RiskPct(grace2).toFixed(0) + '% — ' + grace2 + ' ' + pluralizeBalls(grace2) +
       '</div>' +
       '<div style="margin-top:8px;font-size:12px;color:var(--text-2);">' +
         'ИИ калькулятор <a href="https://www.grace-3.com/" target="_blank" style="color:var(--primary);font-weight:600;text-decoration:none;">GRACE 3.0</a>' +
@@ -2333,8 +2325,8 @@ function calculate() {
     var rkoCategoryText = gScore <= 108 ? 'низкий' : gScore <= 140 ? 'умеренный' : 'высокий';
     var rkoThresholds = { 'низкий': '≤108 баллов', 'умеренный': '109–140 баллов', 'высокий': '≥141 балла' };
     copyLines.push('GRACE 1.0: ' + gScore + ' ' + pluralizeBalls(gScore) + ' — ' + rkoCategoryText +
-      ' риск по РКО (' + (rkoThresholds[rkoCategoryText] || '') + '). GRACE 2.0: ' + grace2 + ' ' + pluralizeBalls(grace2) +
-      ' — ' + calcGRACE2RiskPct(grace2).toFixed(0) + '% (' + grace2Category(grace2) + ', 6 мес.).');
+      ' риск по РКО (' + (rkoThresholds[rkoCategoryText] || '') + '). Риск 6-месячной летальности по GRACE 2.0: ' +
+      calcGRACE2RiskPct(grace2).toFixed(0) + '%.');
   }
 
   // --- CRUSADE ---
