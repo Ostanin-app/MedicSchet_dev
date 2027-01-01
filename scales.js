@@ -631,7 +631,7 @@ function calcSPESI() {
   if (spo2 !== null && spo2 < 90) points++;
 
   var risk = (points === 0) ? 'Низкий риск' : 'Высокий риск';
-  var mortality30d = (points === 0) ? '1,0% (95% ДИ 0,0–2,1)' : '10,9% (95% ДИ 8,5–13,2)';
+  var mortality30d = (points === 0) ? '1,0%' : '10,9%';
   return { points: points, risk: risk, mortality: mortality30d };
 }
 
