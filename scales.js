@@ -720,7 +720,7 @@ function buildDDimerAssessment(riskWord, age, dDimer, isAlarm) {
     conclusion = 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3): на основании ' + riskWord + ' клинической вероятности и D-димера ниже порога ТЭЛА можно исключить.';
   } else {
     var levelText = (dDimer > threshold) ? 'выше порога' : 'равен порогу';
-    conclusion = 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3): уровень D-димера ' + levelText + ', на основании этих данных ТЭЛА исключить нельзя — согласно КР рекомендована КТ-ангиопульмонография.';
+    conclusion = 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3): уровень D-димера ' + levelText + ', на основании этих данных ТЭЛА исключить нельзя (D-димер не подтверждает диагноз); для подтверждения или исключения ТЭЛА согласно КР (разд. 2.4.4, ЕОК I A) рекомендована КТ-ангиопульмонография.';
   }
   return { threshold: threshold, thresholdText: thresholdText, ageNote: ageNote, detailsLine: detailsLine, hint: conclusion, conclusion: conclusion };
 }
@@ -735,7 +735,7 @@ function buildYearsAssessment(dDimer) {
   var below = dDimer < threshold;
   var sentence = below
     ? 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК IIa B): по алгоритму YEARS (критериев ' + criteria + ' из 3, порог ' + thresholdText + ' мкг FEU/мл) на основании этих данных ТЭЛА можно исключить.'
-    : 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК IIa B): по алгоритму YEARS (критериев ' + criteria + ' из 3, порог ' + thresholdText + ' мкг FEU/мл) ТЭЛА исключить нельзя — согласно КР рекомендована КТ-ангиопульмонография.';
+    : 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК IIa B): по алгоритму YEARS (критериев ' + criteria + ' из 3, порог ' + thresholdText + ' мкг FEU/мл) ТЭЛА исключить нельзя — согласно КР РФ «ТЭЛА» 2026 (разд. 2.4.4, ЕОК I A) рекомендована КТ-ангиопульмонография.';
   var detailsLine =
     '<div style="margin-top:4px;font-size:13px;">' +
       '<span style="font-weight:600;">YEARS:</span> ' + sentence +
