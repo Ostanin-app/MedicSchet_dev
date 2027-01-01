@@ -2623,26 +2623,26 @@ function calculate() {
     var spesi = calcSPESI();
 
     telaRow1HTML += makeResultCard(
-      'PESI (ТЭЛА)',
+      'PESI',
       pesi.score + ' баллов (класс ' + pesi.class + ')',
       '30‑дневная летальность: ' + pesi.mortality,
       pesi.score <= 85 ? 'low' : (pesi.score <= 125 ? 'moderate' : 'high'),
-      'Полный PESI',
+      '',
       ''
     );
 
     var spesiRiskClass = (spesi.points === 0) ? 'low' : (spesi.points === 1 ? 'moderate' : 'high');
     telaRow1HTML += makeResultCard(
       'sPESI (упрощённый)',
-      spesi.points + ' балл(ов)',
+      spesi.points + ' ' + pluralizeBalls(spesi.points),
       spesi.risk + ' | 30‑дневная летальность ' + spesi.mortality,
       spesiRiskClass,
-      'Упрощённая шкала',
+      '',
       (spesi.points === 0) ? 'Возможно амбулаторное лечение' : 'Показана госпитализация'
     );
 
     copyLines.push('PESI: ' + pesi.score + ' баллов, класс ' + pesi.class + ', летальность ' + pesi.mortality);
-    copyLines.push('sPESI: ' + spesi.points + ' баллов — ' + spesi.risk);
+    copyLines.push('sPESI: ' + spesi.points + ' ' + pluralizeBalls(spesi.points) + ' — ' + spesi.risk);
   }
 
   // --- Wells ---
