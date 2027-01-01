@@ -1350,8 +1350,8 @@ body.dark-theme .periop-outLine,body.dark-theme .periop-outList{color:var(--text
         <label class="scale-cb-item">
           <input type="checkbox" id="risk_rv">
           <span class="scale-cb-text">
-            <span>Дисфункция ПЖ по ЭхоКГ/КТ <span class="info-icon" id="risk_rvInfo" style="cursor:pointer;font-size:14px;opacity:.65;vertical-align:middle;">ⓘ</span></span>
-            <span class="scale-cb-hint">Нажмите ⓘ — перечень критериев (КР, разд. 2.4.3); наиболее валидированные признаки — ПЖ/ЛЖ &gt; 1,0 и TAPSE &lt; 16 мм</span>
+            Дисфункция ПЖ по ЭхоКГ/КТ
+            <span class="scale-cb-hint">Наиболее валидированные признаки — ПЖ/ЛЖ &gt; 1,0 и TAPSE &lt; 16 мм</span>
           </span>
         </label>
 
@@ -1365,6 +1365,7 @@ body.dark-theme .periop-outLine,body.dark-theme .periop-outList{color:var(--text
 
       </div>
 
+      <button type="button" class="tela-link-btn" id="risk_rvLink">Критерии дисфункции ПЖ по ЭхоКГ/КТ — нажмите, чтобы открыть</button>
 
     </div>
   </div>
@@ -2012,7 +2013,7 @@ body.dark-theme .periop-outLine,body.dark-theme .periop-outList{color:var(--text
 
   // Окно «Критерии дисфункции ПЖ по ЭхоКГ/КТ»
   var overlay = document.getElementById('rvOverlay');
-  var rvInfo = document.getElementById('risk_rvInfo');
+  var rvLink = document.getElementById('risk_rvLink');
   var closeBtn = document.getElementById('rvOverlayClose');
   function openRv() {
     if (!overlay) return;
@@ -2024,10 +2025,7 @@ body.dark-theme .periop-outLine,body.dark-theme .periop-outList{color:var(--text
     overlay.classList.remove('visible');
     setTimeout(function () { overlay.style.display = 'none'; }, 300);
   }
-  if (rvInfo) {
-    if (window.setupTooltipTrigger) window.setupTooltipTrigger(rvInfo, 'Критерии дисфункции ПЖ по ЭхоКГ/КТ (КР РФ «ТЭЛА» 2026, разд. 2.4.3) — нажмите, чтобы открыть список');
-    rvInfo.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openRv(); });
-  }
+  if (rvLink) rvLink.addEventListener('click', openRv);
   if (closeBtn) closeBtn.addEventListener('click', closeRv);
   if (overlay) overlay.addEventListener('click', function (e) { if (e.target === overlay) closeRv(); });
   document.addEventListener('keydown', function (e) {
