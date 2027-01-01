@@ -603,14 +603,14 @@ function calcPESI() {
   if (alteredMental) score += 60;
   if (spo2 !== null && spo2 < 90) score += 20;
 
-  var classRisk = '', mortality = '';
-  if (score <= 65)        { classRisk = 'I (очень низкий)';   mortality = '0–1.6%'; }
-  else if (score <= 85)   { classRisk = 'II (низкий)';         mortality = '1.7–3.5%'; }
-  else if (score <= 105)  { classRisk = 'III (умеренный)';     mortality = '3.2–7.1%'; }
-  else if (score <= 125)  { classRisk = 'IV (высокий)';        mortality = '4.0–11.4%'; }
-  else                    { classRisk = 'V (очень высокий)';   mortality = '10.0–24.5%'; }
+  var classRisk = '', classWord = '', mortality = '';
+  if (score <= 65)        { classRisk = 'I';   classWord = 'очень низкий'; mortality = '0–1.6%'; }
+  else if (score <= 85)   { classRisk = 'II';  classWord = 'низкий';       mortality = '1.7–3.5%'; }
+  else if (score <= 105)  { classRisk = 'III'; classWord = 'умеренный';    mortality = '3.2–7.1%'; }
+  else if (score <= 125)  { classRisk = 'IV';  classWord = 'высокий';      mortality = '4.0–11.4%'; }
+  else                    { classRisk = 'V';   classWord = 'очень высокий'; mortality = '10.0–24.5%'; }
 
-  return { score: score, class: classRisk, mortality: mortality };
+  return { score: score, class: classRisk, classWord: classWord, mortality: mortality };
 }
 
 function calcSPESI() {
@@ -2625,7 +2625,7 @@ function calculate() {
     telaRow1HTML += makeResultCard(
       'PESI',
       pesi.score + ' ' + pluralizeBalls(pesi.score),
-      'Класс ' + pesi.class + ' | риск 30‑дневной смертности: ' + pesi.mortality,
+      'Класс ' + pesi.class + ' (' + pesi.classWord + ' риск 30‑дневной смертности): ' + pesi.mortality,
       pesi.score <= 85 ? 'low' : (pesi.score <= 125 ? 'moderate' : 'high'),
       ''
     );
@@ -2639,8 +2639,8 @@ function calculate() {
       ''
     );
 
-    copyLines.push('PESI: ' + pesi.score + ' ' + pluralizeBalls(pesi.score) + ', класс ' + pesi.class + ', риск 30‑дневной смертности ' + pesi.mortality);
-    copyLines.push('sPESI: ' + spesi.points + ' ' + pluralizeBalls(spesi.points) + ' — ' + spesi.risk.toLowerCase() + ' 30‑дневной смертности, ' + spesi.mortality);
+    copyLines.push('PESI: ' + pesi.score + ' ' + pluralizeBalls(pesi.score) + ', класс ' + pesi.class + ' (' + pesi.classWord + ' риск 30‑дневной смертности): ' + pesi.mortality);
+    copyLines.push('sPESI: ' + spesi.points + ' ' + pluralizeBalls(spesi.points) + ' — ' + spesi.risk.toLowerCase() + ' 30‑дневной смертности: ' + spesi.mortality);
   }
 
   // --- Wells ---
