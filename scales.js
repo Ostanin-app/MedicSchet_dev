@@ -2660,6 +2660,9 @@ function calculate() {
       '</div>';
 
     var wellsIsAlarm = (wR3.risk === 'high' || wR2.likely);
+    // Если двухуровневая оценка выше трёхуровневой (5–6 баллов), в заголовке — «ТЭЛА вероятна»
+    var wellsHeadline = (wR2.likely && wR3.risk !== 'high') ? 'ТЭЛА вероятна' : wR3.label;
+    var wellsCardRisk = wR2.likely ? 'high' : wR3.risk;
     var wellsAge = parseNum('age');
     var wellsHint = '';
 
@@ -2692,15 +2695,17 @@ function calculate() {
     telaRow2HTML += makeResultCard(
       'Wells — вероятность ТЭЛА',
       wellsScoreFormatted + ' ' + pluralizeBallsWells(wellsScore),
-      wR3.label,
-      wR3.risk,
+      wellsHeadline,
+      wellsCardRisk,
       wellsDetails,
       wellsHint
     );
 
     var wellsCopyR2 = wR2.likely ? 'ТЭЛА вероятна' : 'ТЭЛА маловероятна';
     copyLines.push('Wells: ' + wellsScoreFormatted + ' ' + pluralizeBallsWells(wellsScore) +
-      ' — ' + wR3.label.toLowerCase() + '. По двухуровневой модели — ' + wellsCopyR2 + '.');
+      ' — ' + ((wR2.likely && wR3.risk !== 'high')
+        ? 'ТЭЛА вероятна. По трёхуровневой модели — ' + wR3.label.toLowerCase() + '.'
+        : wR3.label.toLowerCase() + '. По двухуровневой модели — ' + wellsCopyR2 + '.'));
     if (wellsYearsCopy) copyLines.push('YEARS: ' + wellsYearsCopy);
   }
 
@@ -2720,6 +2725,9 @@ function calculate() {
       '</div>';
 
     var genevaIsAlarm = (gR3.risk === 'high' || gR2.likely);
+    // Если двухуровневая оценка выше трёхуровневой (6–10 баллов), в заголовке — «ТЭЛА вероятна»
+    var genevaHeadline = (gR2.likely && gR3.risk !== 'high') ? 'ТЭЛА вероятна' : gR3.label;
+    var genevaCardRisk = gR2.likely ? 'high' : gR3.risk;
     var genevaAge = parseNum('age');
     var genevaHint = '';
 
@@ -2746,15 +2754,17 @@ function calculate() {
     telaRow2HTML += makeResultCard(
       'Revised Geneva — вероятность ТЭЛА',
       genevaScore + ' ' + pluralizeBalls(genevaScore),
-      gR3.label,
-      gR3.risk,
+      genevaHeadline,
+      genevaCardRisk,
       genevaDetails,
       genevaHint
     );
 
     var genevaCopyR2 = gR2.likely ? 'ТЭЛА вероятна' : 'ТЭЛА маловероятна';
     copyLines.push('Revised Geneva: ' + genevaScore + ' ' + pluralizeBalls(genevaScore) +
-      ' — ' + gR3.label.toLowerCase() + '. По двухуровневой модели — ' + genevaCopyR2 + '.');
+      ' — ' + ((gR2.likely && gR3.risk !== 'high')
+        ? 'ТЭЛА вероятна. По трёхуровневой модели — ' + gR3.label.toLowerCase() + '.'
+        : gR3.label.toLowerCase() + '. По двухуровневой модели — ' + genevaCopyR2 + '.'));
   }
 
   if (telaRow1HTML) resultsHTML += '<div class="results-tela-row">' + telaRow1HTML + '</div>';
