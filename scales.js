@@ -719,7 +719,8 @@ function buildDDimerAssessment(riskWord, age, dDimer, isAlarm) {
   } else if (dDimer < threshold) {
     conclusion = 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3): на основании ' + riskWord + ' клинической вероятности и D-димера ниже порога ТЭЛА можно исключить.';
   } else {
-    conclusion = 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3): уровень D-димера не ниже порога, на основании этих данных ТЭЛА исключить нельзя — согласно КР рекомендована КТ-ангиопульмонография.';
+    var levelText = (dDimer > threshold) ? 'выше порога' : 'равен порогу';
+    conclusion = 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3): уровень D-димера ' + levelText + ', на основании этих данных ТЭЛА исключить нельзя — согласно КР рекомендована КТ-ангиопульмонография.';
   }
   return { threshold: threshold, thresholdText: thresholdText, ageNote: ageNote, detailsLine: detailsLine, hint: conclusion, conclusion: conclusion };
 }
