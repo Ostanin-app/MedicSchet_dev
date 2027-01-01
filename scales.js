@@ -2637,8 +2637,7 @@ function calculate() {
       spesi.points + ' ' + pluralizeBalls(spesi.points),
       spesi.risk + ' | 30‑дневная летальность ' + spesi.mortality,
       spesiRiskClass,
-      '',
-      (spesi.points === 0) ? 'Возможно амбулаторное лечение' : 'Показана госпитализация'
+      ''
     );
 
     copyLines.push('PESI: ' + pesi.score + ' баллов, класс ' + pesi.class + ', летальность ' + pesi.mortality);
