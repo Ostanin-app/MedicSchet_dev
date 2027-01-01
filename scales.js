@@ -630,7 +630,7 @@ function calcSPESI() {
   if (sbp !== null && sbp < 100) points++;
   if (spo2 !== null && spo2 < 90) points++;
 
-  var risk = (points === 0) ? 'Низкий (0 баллов)' : 'Высокий (≥1 балла)';
+  var risk = (points === 0) ? 'Низкий риск' : 'Высокий риск';
   var mortality30d = (points === 0) ? '1,0% (95% ДИ 0,0–2,1)' : '10,9% (95% ДИ 8,5–13,2)';
   return { points: points, risk: risk, mortality: mortality30d };
 }
@@ -2624,10 +2624,9 @@ function calculate() {
 
     telaRow1HTML += makeResultCard(
       'PESI',
-      pesi.score + ' баллов (класс ' + pesi.class + ')',
-      '30‑дневная летальность: ' + pesi.mortality,
+      pesi.score + ' ' + pluralizeBalls(pesi.score),
+      'Класс ' + pesi.class + ' | 30‑дневная летальность: ' + pesi.mortality,
       pesi.score <= 85 ? 'low' : (pesi.score <= 125 ? 'moderate' : 'high'),
-      '',
       ''
     );
 
@@ -2640,7 +2639,7 @@ function calculate() {
       ''
     );
 
-    copyLines.push('PESI: ' + pesi.score + ' баллов, класс ' + pesi.class + ', летальность ' + pesi.mortality);
+    copyLines.push('PESI: ' + pesi.score + ' ' + pluralizeBalls(pesi.score) + ', класс ' + pesi.class + ', летальность ' + pesi.mortality);
     copyLines.push('sPESI: ' + spesi.points + ' ' + pluralizeBalls(spesi.points) + ' — ' + spesi.risk);
   }
 
