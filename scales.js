@@ -2625,7 +2625,7 @@ function calculate() {
     telaRow1HTML += makeResultCard(
       'PESI',
       pesi.score + ' ' + pluralizeBalls(pesi.score),
-      'Класс ' + pesi.class + ' | 30‑дневная летальность: ' + pesi.mortality,
+      'Класс ' + pesi.class + ' | риск 30‑дневной смертности: ' + pesi.mortality,
       pesi.score <= 85 ? 'low' : (pesi.score <= 125 ? 'moderate' : 'high'),
       ''
     );
@@ -2634,13 +2634,13 @@ function calculate() {
     telaRow1HTML += makeResultCard(
       'sPESI (упрощённый)',
       spesi.points + ' ' + pluralizeBalls(spesi.points),
-      spesi.risk + ' | 30‑дневная летальность ' + spesi.mortality,
+      spesi.risk + ' 30‑дневной смертности: ' + spesi.mortality,
       spesiRiskClass,
       ''
     );
 
-    copyLines.push('PESI: ' + pesi.score + ' ' + pluralizeBalls(pesi.score) + ', класс ' + pesi.class + ', летальность ' + pesi.mortality);
-    copyLines.push('sPESI: ' + spesi.points + ' ' + pluralizeBalls(spesi.points) + ' — ' + spesi.risk);
+    copyLines.push('PESI: ' + pesi.score + ' ' + pluralizeBalls(pesi.score) + ', класс ' + pesi.class + ', риск 30‑дневной смертности ' + pesi.mortality);
+    copyLines.push('sPESI: ' + spesi.points + ' ' + pluralizeBalls(spesi.points) + ' — ' + spesi.risk.toLowerCase() + ' 30‑дневной смертности, ' + spesi.mortality);
   }
 
   // --- Wells ---
@@ -2700,7 +2700,7 @@ function calculate() {
 
     var wellsCopyR2 = wR2.likely ? 'ТЭЛА вероятна' : 'ТЭЛА маловероятна';
     copyLines.push('Wells: ' + wellsScoreFormatted + ' ' + pluralizeBallsWells(wellsScore) +
-      ' — ' + wR3.label.toLowerCase() + '. По двухуровневой модели — ' + wellsCopyR2.toLowerCase() + '.');
+      ' — ' + wR3.label.toLowerCase() + '. По двухуровневой модели — ' + wellsCopyR2 + '.');
     if (wellsYearsCopy) copyLines.push('YEARS: ' + wellsYearsCopy);
   }
 
@@ -2754,7 +2754,7 @@ function calculate() {
 
     var genevaCopyR2 = gR2.likely ? 'ТЭЛА вероятна' : 'ТЭЛА маловероятна';
     copyLines.push('Revised Geneva: ' + genevaScore + ' ' + pluralizeBalls(genevaScore) +
-      ' — ' + gR3.label.toLowerCase() + '. По двухуровневой модели — ' + genevaCopyR2.toLowerCase() + '.');
+      ' — ' + gR3.label.toLowerCase() + '. По двухуровневой модели — ' + genevaCopyR2 + '.');
   }
 
   if (telaRow1HTML) resultsHTML += '<div class="results-tela-row">' + telaRow1HTML + '</div>';
