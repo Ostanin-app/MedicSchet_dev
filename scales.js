@@ -2144,8 +2144,54 @@ function calculate() {
 
   var resultsHTML = '';
   var copyLines   = [];
-  var dimerCopyNotes = [];
   var egfr = null, cgCrcl = null;
+
+  // D-димер: общий вывод по активным шкалам (более высокая вероятность главнее)
+  var telaDdimer = null;
+  if (dDimer !== null && (isScaleActive('wells') || isScaleActive('geneva'))) {
+    var telaStates = [];
+    if (isScaleActive('wells')) {
+      var telaWScore = calcWells();
+      var telaW3 = wellsRisk3(telaWScore);
+      var telaW2 = wellsRisk2(telaWScore);
+      telaStates.push({ name: 'Wells', risk: telaW3.risk, isAlarm: (telaW3.risk === 'high' || telaW2.likely) });
+    }
+    if (isScaleActive('geneva')) {
+      var telaGScore = calcGeneva();
+      var telaG3 = genevaRisk3(telaGScore);
+      var telaG2 = genevaRisk2(telaGScore);
+      telaStates.push({ name: 'Geneva', risk: telaG3.risk, isAlarm: (telaG3.risk === 'high' || telaG2.likely) });
+    }
+    var telaAlarmStates = telaStates.filter(function(s) { return s.isAlarm; });
+    var telaAnyAlarm = telaAlarmStates.length > 0;
+    var telaDriver = telaAnyAlarm
+      ? (telaAlarmStates.filter(function(s) { return s.risk === 'high'; })[0] || telaAlarmStates[0])
+      : null;
+    var telaRiskWord = '';
+    if (!telaAnyAlarm) {
+      var telaRank = { low: 0, moderate: 1, high: 2 };
+      var telaMax = Math.max.apply(null, telaStates.map(function(s) { return telaRank[s.risk]; }));
+      var telaMin = Math.min.apply(null, telaStates.map(function(s) { return telaRank[s.risk]; }));
+      if (telaMax !== telaMin) telaRiskWord = 'низкой или умеренной';
+      else telaRiskWord = (telaMax === 0) ? 'низкой' : 'умеренной';
+    }
+    var telaDdBase = buildDDimerAssessment(telaRiskWord, age, dDimer, telaAnyAlarm);
+    telaDdimer = {
+      anyAlarm: telaAnyAlarm,
+      driver: telaDriver,
+      thresholdText: telaDdBase.thresholdText,
+      ageNote: telaDdBase.ageNote,
+      detailsLine: telaDdBase.detailsLine,
+      conclusion: telaDdBase.conclusion,
+      hintForScale: function(scaleName, ownIsAlarm) {
+        if (!telaAnyAlarm || ownIsAlarm) return telaDdBase.conclusion;
+        var why = (telaDriver && telaDriver.risk === 'high') ? 'высокая клиническая вероятность' : 'ТЭЛА вероятна';
+        return 'С учётом более высокой вероятности по шкале ' + (telaDriver ? telaDriver.name : '') +
+          ' (' + why + ') согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК III A) рекомендована КТ-ангиопульмонография.';
+      },
+      copyText: ddimerValueText(dDimer) + ' мкг FEU/мл, порог ' + telaDdBase.thresholdText + telaDdBase.ageNote + ' — ' + telaDdBase.conclusion
+    };
+  }
 
   if (isScaleActive('crusade') && !isScaleActive('cg') && age && weight && creat) {
     cgCrcl = calcCG(age, sex, weight, creat);
@@ -2630,14 +2676,11 @@ function calculate() {
       }
     }
 
-    var wellsDimerCopy = '';
     var wellsYearsCopy = '';
-    if (dDimer !== null) {
-      var wellsDd = buildDDimerAssessment(wR3.risk === 'low' ? 'низкой' : 'умеренной', wellsAge, dDimer, wellsIsAlarm);
-      wellsDetails += wellsDd.detailsLine;
-      wellsHint = wellsDd.hint;
-      wellsDimerCopy = ddimerValueText(dDimer) + ' мкг FEU/мл, порог ' + wellsDd.thresholdText + wellsDd.ageNote + ' — ' + wellsDd.conclusion;
-      if (!wellsIsAlarm) {
+    if (telaDdimer) {
+      wellsDetails += telaDdimer.detailsLine;
+      wellsHint = telaDdimer.hintForScale('Wells', wellsIsAlarm);
+      if (!telaDdimer.anyAlarm) {
         var wellsYears = buildYearsAssessment(dDimer);
         wellsDetails += wellsYears.detailsLine;
         wellsYearsCopy = wellsYears.sentence;
@@ -2656,7 +2699,6 @@ function calculate() {
     var wellsCopyR2 = wR2.likely ? 'ТЭЛА вероятна' : 'ТЭЛА маловероятна';
     copyLines.push('Wells: ' + wellsScoreFormatted + ' ' + pluralizeBallsWells(wellsScore) +
       ' — ' + wR3.label.toLowerCase() + '. По двухуровневой модели — ' + wellsCopyR2.toLowerCase() + '.');
-    if (wellsDimerCopy) dimerCopyNotes.push({ scale: 'Wells', text: wellsDimerCopy });
     if (wellsYearsCopy) copyLines.push('YEARS: ' + wellsYearsCopy);
   }
 
@@ -2694,12 +2736,9 @@ function calculate() {
       }
     }
 
-    var genevaDimerCopy = '';
-    if (dDimer !== null) {
-      var genevaDd = buildDDimerAssessment(gR3.risk === 'low' ? 'низкой' : 'умеренной', genevaAge, dDimer, genevaIsAlarm);
-      genevaDetails += genevaDd.detailsLine;
-      genevaHint = genevaDd.hint;
-      genevaDimerCopy = ddimerValueText(dDimer) + ' мкг FEU/мл, порог ' + genevaDd.thresholdText + genevaDd.ageNote + ' — ' + genevaDd.conclusion;
+    if (telaDdimer) {
+      genevaDetails += telaDdimer.detailsLine;
+      genevaHint = telaDdimer.hintForScale('Geneva', genevaIsAlarm);
     }
 
     resultsHTML += makeResultCard(
@@ -2714,16 +2753,10 @@ function calculate() {
     var genevaCopyR2 = gR2.likely ? 'ТЭЛА вероятна' : 'ТЭЛА маловероятна';
     copyLines.push('Revised Geneva: ' + genevaScore + ' ' + pluralizeBalls(genevaScore) +
       ' — ' + gR3.label.toLowerCase() + '. По двухуровневой модели — ' + genevaCopyR2.toLowerCase() + '.');
-    if (genevaDimerCopy) dimerCopyNotes.push({ scale: 'Geneva', text: genevaDimerCopy });
   }
 
-  if (dimerCopyNotes.length > 0) {
-    var sameDimerNote = dimerCopyNotes.every(function(n) { return n.text === dimerCopyNotes[0].text; });
-    if (sameDimerNote) {
-      copyLines.push('D-димер: ' + dimerCopyNotes[0].text);
-    } else {
-      dimerCopyNotes.forEach(function(n) { copyLines.push('D-димер (' + n.scale + '): ' + n.text); });
-    }
+  if (telaDdimer) {
+    copyLines.push('D-димер: ' + telaDdimer.copyText);
   }
 
   // --- PRECISE-DAPT ---
