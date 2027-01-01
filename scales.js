@@ -2614,11 +2614,15 @@ function calculate() {
   }
 
   // --- PESI / sPESI ---
+  // Карточки ТЭЛА собираются отдельно: PESI + sPESI в одной строке,
+  // Wells + Revised Geneva — следующей (см. .results-tela-row в styles.css).
+  var telaRow1HTML = '';
+  var telaRow2HTML = '';
   if (isScaleActive('pesi')) {
     var pesi  = calcPESI();
     var spesi = calcSPESI();
 
-    resultsHTML += makeResultCard(
+    telaRow1HTML += makeResultCard(
       'PESI (ТЭЛА)',
       pesi.score + ' баллов (класс ' + pesi.class + ')',
       '30‑дневная летальность: ' + pesi.mortality,
@@ -2628,7 +2632,7 @@ function calculate() {
     );
 
     var spesiRiskClass = (spesi.points === 0) ? 'low' : (spesi.points === 1 ? 'moderate' : 'high');
-    resultsHTML += makeResultCard(
+    telaRow1HTML += makeResultCard(
       'sPESI (упрощённый)',
       spesi.points + ' балл(ов)',
       spesi.risk + ' | 30‑дневная летальность ' + spesi.mortality,
@@ -2687,7 +2691,7 @@ function calculate() {
       }
     }
 
-    resultsHTML += makeResultCard(
+    telaRow2HTML += makeResultCard(
       'Wells — вероятность ТЭЛА',
       wellsScoreFormatted + ' ' + pluralizeBallsWells(wellsScore),
       wR3.label,
@@ -2741,7 +2745,7 @@ function calculate() {
       genevaHint = telaDdimer.hintForScale('Geneva', genevaIsAlarm);
     }
 
-    resultsHTML += makeResultCard(
+    telaRow2HTML += makeResultCard(
       'Revised Geneva — вероятность ТЭЛА',
       genevaScore + ' ' + pluralizeBalls(genevaScore),
       gR3.label,
@@ -2754,6 +2758,9 @@ function calculate() {
     copyLines.push('Revised Geneva: ' + genevaScore + ' ' + pluralizeBalls(genevaScore) +
       ' — ' + gR3.label.toLowerCase() + '. По двухуровневой модели — ' + genevaCopyR2.toLowerCase() + '.');
   }
+
+  if (telaRow1HTML) resultsHTML += '<div class="results-tela-row">' + telaRow1HTML + '</div>';
+  if (telaRow2HTML) resultsHTML += '<div class="results-tela-row">' + telaRow2HTML + '</div>';
 
   if (telaDdimer) {
     copyLines.push('D-димер: ' + telaDdimer.copyText);
