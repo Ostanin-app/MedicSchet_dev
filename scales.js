@@ -735,7 +735,7 @@ function buildYearsAssessment(dDimer) {
   var below = dDimer < threshold;
   var sentence = below
     ? 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК IIa B): по алгоритму YEARS (критериев ' + criteria + ' из 3, порог ' + thresholdText + ' мкг FEU/мл) на основании этих данных ТЭЛА можно исключить.'
-    : 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК IIa B): по алгоритму YEARS (критериев ' + criteria + ' из 3, порог ' + thresholdText + ' мкг FEU/мл) ТЭЛА исключить нельзя — согласно КР РФ «ТЭЛА» 2026 (разд. 2.4.4, ЕОК I A) рекомендована КТ-ангиопульмонография.';
+    : 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК IIa B): по алгоритму YEARS (критериев ' + criteria + ' из 3, порог ' + thresholdText + ' мкг FEU/мл) ТЭЛА исключить нельзя.';
   var detailsLine =
     '<div style="margin-top:4px;font-size:13px;">' +
       '<span style="font-weight:600;">YEARS:</span> ' + sentence +
