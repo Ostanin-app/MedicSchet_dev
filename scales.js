@@ -631,7 +631,7 @@ function calcSPESI() {
   if (spo2 !== null && spo2 < 90) points++;
 
   var risk = (points === 0) ? 'Низкий (0 баллов)' : 'Высокий (≥1 балла)';
-  var mortality30d = (points === 0) ? '~1.1%' : '~8.9%';
+  var mortality30d = (points === 0) ? '1,0% (95% ДИ 0,0–2,1)' : '10,9% (95% ДИ 8,5–13,2)';
   return { points: points, risk: risk, mortality: mortality30d };
 }
 
@@ -690,6 +690,59 @@ function genevaRisk2(score) {
 }
 
 // ===================================================
+//  D-ДИМЕР (КР РФ «ТЭЛА» 2026, разд. 2.3)
+// ===================================================
+function ddimerValueText(v) {
+  return String(v).replace('.', ',');
+}
+
+function ddimerAgeNote(age) {
+  if (age === null || age <= 50) return '';
+  var n10 = age % 10, n100 = age % 100;
+  var word = (n10 === 1 && n100 !== 11) ? 'год'
+    : (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) ? 'года' : 'лет';
+  return ' (возраст ' + age + ' ' + word + ' × 10 нг/мл)';
+}
+
+function buildDDimerAssessment(riskWord, age, dDimer, isAlarm) {
+  var threshold = (age !== null && age > 50) ? age * 0.01 : 0.5;
+  var thresholdText = threshold.toFixed(2).replace('.', ',');
+  var ageNote = ddimerAgeNote(age);
+  var detailsLine =
+    '<div style="margin-top:4px;font-size:13px;">' +
+      '<span style="font-weight:600;">D-димер:</span> ' +
+      ddimerValueText(dDimer) + ' мкг FEU/мл, порог ' + thresholdText + ageNote +
+    '</div>';
+  var conclusion;
+  if (isAlarm) {
+    conclusion = 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК III A): при высокой/вероятной клинической вероятности определение D-димера для исключения ТЭЛА не рекомендуется — показана КТ-ангиопульмонография.';
+  } else if (dDimer < threshold) {
+    conclusion = 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3): на основании ' + riskWord + ' клинической вероятности и D-димера ниже порога ТЭЛА можно исключить.';
+  } else {
+    conclusion = 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3): уровень D-димера не ниже порога, на основании этих данных ТЭЛА исключить нельзя — показана КТ-ангиопульмонография.';
+  }
+  return { threshold: threshold, thresholdText: thresholdText, ageNote: ageNote, detailsLine: detailsLine, hint: conclusion, conclusion: conclusion };
+}
+
+function buildYearsAssessment(dDimer) {
+  var criteria = 0;
+  if (cb('wells_dvt_signs'))  criteria++;
+  if (cb('wells_hemoptysis')) criteria++;
+  if (cb('wells_alt_diag'))   criteria++;
+  var threshold = (criteria === 0) ? 1.0 : 0.5;
+  var thresholdText = threshold.toFixed(2).replace('.', ',');
+  var below = dDimer < threshold;
+  var sentence = below
+    ? 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК IIa B): по алгоритму YEARS (критериев ' + criteria + ' из 3, порог ' + thresholdText + ' мкг FEU/мл) на основании этих данных ТЭЛА можно исключить.'
+    : 'Согласно КР РФ «ТЭЛА» 2026 (разд. 2.3, ЕОК IIa B): по алгоритму YEARS (критериев ' + criteria + ' из 3, порог ' + thresholdText + ' мкг FEU/мл) ТЭЛА исключить нельзя — показана КТ-ангиопульмонография.';
+  var detailsLine =
+    '<div style="margin-top:4px;font-size:13px;">' +
+      '<span style="font-weight:600;">YEARS:</span> ' + sentence +
+    '</div>';
+  return { criteria: criteria, threshold: threshold, below: below, detailsLine: detailsLine, sentence: sentence };
+}
+
+// ===================================================
 //  ДИНАМИЧЕСКОЕ СКРЫТИЕ ПОЛЕЙ
 // ===================================================
 function updateFieldVisibility() {
@@ -732,6 +785,7 @@ function updateFieldVisibility() {
   var needHB     = active.archbr || active.precise;
   var needHCT    = active.crusade;
   var needPLT    = active.archbr;
+  var needDimer  = active.pesi || active.wells || active.geneva;
 
   var needDM       = active.crusade || active.cha2ds2 || active.score2 || active.periop;
   var needHF       = active.crusade || active.cha2ds2 || active.caprini || active.pesi || active.periop;
@@ -757,6 +811,7 @@ function updateFieldVisibility() {
   setVisible('field-hb',       needHB);
   setVisible('field-hct',      needHCT);
   setVisible('field-plt',      needPLT);
+  setVisible('field-dimer',    needDimer);
 
   setVisible('field-dm',       needDM);
   setVisible('field-hf',       needHF);
@@ -1994,6 +2049,7 @@ function calculate() {
   var hct    = parseNum('hct');
   var plt    = parseNum('plt');
   var wbc    = parseNum('wbc');
+  var dDimer = parseNum('d_dimer');
   var tchol  = parseNum('tchol');
   var hdl    = parseNum('hdl');
   var tg     = parseNum('tg');
@@ -2087,6 +2143,7 @@ function calculate() {
 
   var resultsHTML = '';
   var copyLines   = [];
+  var dimerCopyNotes = [];
   var egfr = null, cgCrcl = null;
 
   if (isScaleActive('crusade') && !isScaleActive('cg') && age && weight && creat) {
@@ -2554,12 +2611,12 @@ function calculate() {
       '</div>';
 
     var wellsIsAlarm = (wR3.risk === 'high' || wR2.likely);
+    var wellsAge = parseNum('age');
     var wellsHint = '';
 
     if (wellsIsAlarm) {
       wellsHint = 'Показана КТ-ангиопульмонография без предварительного определения D-димера.';
     } else {
-      var wellsAge = parseNum('age');
       if (wellsAge !== null && wellsAge > 50) {
         wellsHint = 'Определить D-димер (предпочтительно высокочувствительным методом). ' +
           'Возрастной порог: ' + (wellsAge * 10) + ' мкг/л. ' +
@@ -2569,6 +2626,20 @@ function calculate() {
         wellsHint = 'Определить D-димер (предпочтительно высокочувствительным методом). ' +
           'При отрицательном результате ТЭЛА может быть исключена. ' +
           'При положительном — показана КТ-ангиопульмонография.';
+      }
+    }
+
+    var wellsDimerCopy = '';
+    var wellsYearsCopy = '';
+    if (dDimer !== null) {
+      var wellsDd = buildDDimerAssessment(wR3.risk === 'low' ? 'низкой' : 'умеренной', wellsAge, dDimer, wellsIsAlarm);
+      wellsDetails += wellsDd.detailsLine;
+      wellsHint = wellsDd.hint;
+      wellsDimerCopy = ddimerValueText(dDimer) + ' мкг FEU/мл, порог ' + wellsDd.thresholdText + wellsDd.ageNote + ' — ' + wellsDd.conclusion;
+      if (!wellsIsAlarm) {
+        var wellsYears = buildYearsAssessment(dDimer);
+        wellsDetails += wellsYears.detailsLine;
+        wellsYearsCopy = wellsYears.sentence;
       }
     }
 
@@ -2584,6 +2655,8 @@ function calculate() {
     var wellsCopyR2 = wR2.likely ? 'ТЭЛА вероятна' : 'ТЭЛА маловероятна';
     copyLines.push('Wells: ' + wellsScoreFormatted + ' ' + pluralizeBallsWells(wellsScore) +
       ' — ' + wR3.label.toLowerCase() + '. По двухуровневой модели — ' + wellsCopyR2.toLowerCase() + '.');
+    if (wellsDimerCopy) dimerCopyNotes.push({ scale: 'Wells', text: wellsDimerCopy });
+    if (wellsYearsCopy) copyLines.push('YEARS: ' + wellsYearsCopy);
   }
 
   // --- Revised Geneva ---
@@ -2602,12 +2675,12 @@ function calculate() {
       '</div>';
 
     var genevaIsAlarm = (gR3.risk === 'high' || gR2.likely);
+    var genevaAge = parseNum('age');
     var genevaHint = '';
 
     if (genevaIsAlarm) {
       genevaHint = 'Показана КТ-ангиопульмонография без предварительного определения D-димера.';
     } else {
-      var genevaAge = parseNum('age');
       if (genevaAge !== null && genevaAge > 50) {
         genevaHint = 'Определить D-димер (предпочтительно высокочувствительным методом). ' +
           'Возрастной порог: ' + (genevaAge * 10) + ' мкг/л. ' +
@@ -2618,6 +2691,14 @@ function calculate() {
           'При отрицательном результате ТЭЛА может быть исключена. ' +
           'При положительном — показана КТ-ангиопульмонография.';
       }
+    }
+
+    var genevaDimerCopy = '';
+    if (dDimer !== null) {
+      var genevaDd = buildDDimerAssessment(gR3.risk === 'low' ? 'низкой' : 'умеренной', genevaAge, dDimer, genevaIsAlarm);
+      genevaDetails += genevaDd.detailsLine;
+      genevaHint = genevaDd.hint;
+      genevaDimerCopy = ddimerValueText(dDimer) + ' мкг FEU/мл, порог ' + genevaDd.thresholdText + genevaDd.ageNote + ' — ' + genevaDd.conclusion;
     }
 
     resultsHTML += makeResultCard(
@@ -2632,6 +2713,16 @@ function calculate() {
     var genevaCopyR2 = gR2.likely ? 'ТЭЛА вероятна' : 'ТЭЛА маловероятна';
     copyLines.push('Revised Geneva: ' + genevaScore + ' ' + pluralizeBalls(genevaScore) +
       ' — ' + gR3.label.toLowerCase() + '. По двухуровневой модели — ' + genevaCopyR2.toLowerCase() + '.');
+    if (genevaDimerCopy) dimerCopyNotes.push({ scale: 'Geneva', text: genevaDimerCopy });
+  }
+
+  if (dimerCopyNotes.length > 0) {
+    var sameDimerNote = dimerCopyNotes.every(function(n) { return n.text === dimerCopyNotes[0].text; });
+    if (sameDimerNote) {
+      copyLines.push('D-димер: ' + dimerCopyNotes[0].text);
+    } else {
+      dimerCopyNotes.forEach(function(n) { copyLines.push('D-димер (' + n.scale + '): ' + n.text); });
+    }
   }
 
   // --- PRECISE-DAPT ---
